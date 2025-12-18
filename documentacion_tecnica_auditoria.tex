@@ -1,0 +1,560 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+\definecolor{phpbackground}{RGB}{248,248,248}
+\definecolor{phpkeyword}{RGB}{0,102,153}
+\definecolor{phpstring}{RGB}{153,51,0}
+\definecolor{phpcomment}{RGB}{102,102,102}
+
+\lstdefinestyle{phpstyle}{
+    language=PHP,
+    backgroundcolor=\color{phpbackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{phpkeyword}\bfseries,
+    stringstyle=\color{phpstring},
+    commentstyle=\color{phpcomment}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    tabsize=4,
+    showstringspaces=false
+}
+
+\lstdefinestyle{htmlstyle}{
+    language=HTML,
+    backgroundcolor=\color{phpbackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{phpkeyword}\bfseries,
+    stringstyle=\color{phpstring},
+    commentstyle=\color{phpcomment}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    tabsize=4,
+    showstringspaces=false
+}
+
+\lstdefinestyle{cssstyle}{
+    language=CSS,
+    backgroundcolor=\color{phpbackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{phpkeyword}\bfseries,
+    stringstyle=\color{phpstring},
+    commentstyle=\color{phpcomment}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    tabsize=4,
+    showstringspaces=false
+}
+
+\lstdefinestyle{jsstyle}{
+    language=Java,
+    backgroundcolor=\color{phpbackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{phpkeyword}\bfseries,
+    stringstyle=\color{phpstring},
+    commentstyle=\color{phpcomment}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    tabsize=4,
+    showstringspaces=false
+}
+
+\lstdefinestyle{sqlstyle}{
+    language=SQL,
+    backgroundcolor=\color{phpbackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{phpkeyword}\bfseries,
+    stringstyle=\color{phpstring},
+    commentstyle=\color{phpcomment}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    tabsize=4,
+    showstringspaces=false
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\LARGE\bfseries Sistema Timeline con Procesos Paralelos\par}
+    \vspace{0.5cm}
+    {\large\bfseries Control de Órdenes de Manufactura\par}
+    \vspace{2cm}
+    
+    {\Large Documentación Técnica para Auditoría\par}
+    \vspace{3cm}
+    
+    {\large\textbf{Tecnologías Utilizadas:}\par}
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item PHP 7.4+ con PDO
+        \item MySQL 5.7+
+        \item HTML5
+        \item CSS3 (Bootstrap 5.1.3)
+        \item JavaScript (Vanilla JS)
+        \item Font Awesome 6.0
+    \end{itemize}
+    
+    \vfill
+    
+    {\large Fecha de Generación: \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Alcance del Documento}
+
+El presente documento cubre los siguientes componentes del sistema:
+
+\begin{itemize}
+    \item Archivo de configuración y clases de acceso a datos (config.php)
+    \item Vistas principales del sistema (index.php, timeline.php, detalle\_orden.php)
+    \item Módulos de gestión (nueva\_orden.php, actualizar\_progreso.php, admin.php, alerta.php)
+    \item Componentes de autenticación (login.php, logout.php)
+    \item Utilidades de mantenimiento (actualizar\_porcentajes.php)
+    \item Servicios AJAX (ajax\_preview\_paralelo.php, ajax\_preview.php)
+    \item Archivo de estilos CSS (assets/styles.css)
+    \item Esquema de base de datos SQL (database\_objetivo.sql)
+\end{itemize}
+
+\section{Descripción General del Sistema}
+
+El sistema es una aplicación web monolítica para el seguimiento y control de órdenes de manufactura mediante líneas de tiempo basadas en fechas objetivo. Implementa un modelo de estaciones paralelas donde múltiples procesos inician simultáneamente y tienen fechas de finalización calculadas retroactivamente desde una fecha objetivo fija. El sistema gestiona alertas de desviación respecto al objetivo y proporciona visualización tipo Gantt de las órdenes activas.
+
+\section{Estructura del Proyecto}
+
+La estructura del proyecto se organiza de la siguiente manera:
+
+\begin{itemize}
+    \item \textbf{Raíz del proyecto:} Archivos PHP principales y vistas
+    \item \textbf{config.php:} Configuración y funciones del sistema
+    \item \textbf{Vistas principales:} index.php, timeline.php, detalle\_orden.php, nueva\_orden.php, admin.php, alerta.php
+    \item \textbf{Autenticación:} login.php, logout.php
+    \item \textbf{Servicios AJAX:} ajax\_preview\_paralelo.php, ajax\_preview.php
+    \item \textbf{Utilidades:} actualizar\_progreso.php, actualizar\_porcentajes.php
+    \item \textbf{assets/:} Carpeta con recursos estáticos (styles.css)
+    \item \textbf{database\_objetivo.sql:} Script de creación de base de datos
+\end{itemize}
+
+\section{Componentes Backend (PHP)}
+
+\subsection{config.php}
+
+Archivo de configuración central del sistema. Contiene constantes de conexión a base de datos, clase Database para gestión de conexiones PDO, y funciones auxiliares para cálculo de fechas paralelas, gestión de órdenes, actualización de progreso y generación de alertas.
+
+\begin{lstlisting}[style=phpstyle, caption=Constantes de configuración]
+define('DB_HOST', '127.0.0.1');
+define('DB_NAME', 'timeline_objetivo2');
+define('DB_USER', 'root');
+\end{lstlisting}
+
+\begin{lstlisting}[style=phpstyle, caption=Clase Database]
+class Database {
+    public function getConnection() {
+        $this->conn = new PDO("mysql:host=...");
+        return $this->conn;
+    }
+}
+\end{lstlisting}
+
+\subsection{index.php}
+
+Vista principal del dashboard. Consulta vista\_ordenes\_objetivo para obtener estadísticas y órdenes activas. Muestra tarjetas informativas con estado general del sistema, listado de órdenes con indicadores de margen y alertas activas.
+
+\begin{lstlisting}[style=phpstyle, caption=Carga de datos del dashboard]
+$stats = obtenerEstadisticasObjetivos($conn);
+$ordenes = obtenerOrdenesActivas($conn);
+$alertas = obtenerAlertasActivas($conn);
+\end{lstlisting}
+
+\subsection{login.php}
+
+Módulo de autenticación basado en sesiones. Valida credenciales contra tabla usuarios utilizando password\_verify. Almacena en sesión id, nombre y rol del usuario autenticado.
+
+\begin{lstlisting}[style=phpstyle, caption=Validación de credenciales]
+$query = "SELECT id, usuario, password, nombre, rol 
+          FROM usuarios WHERE usuario = ? AND activo = 1";
+if (password_verify('password', $user['password'])) {
+    $_SESSION['usuario_id'] = $user['id'];
+}
+\end{lstlisting}
+
+\subsection{logout.php}
+
+Destruye la sesión activa y redirige al usuario a la página de login.
+
+\begin{lstlisting}[style=phpstyle, caption=Cierre de sesión]
+session_start();
+session_destroy();
+header('Location: login.php');
+\end{lstlisting}
+
+\subsection{nueva\_orden.php}
+
+Interfaz para creación de órdenes con procesos paralelos. Permite selección de equipo, fecha objetivo y opcionalmente fecha de inicio personalizada. Invoca crearOrdenConObjetivo para cálculo retroactivo de fechas y registro en base de datos.
+
+\begin{lstlisting}[style=phpstyle, caption=Creación de orden]
+$resultado = crearOrdenConObjetivo($conn, $numero_orden, 
+    $equipo_id, $fecha_objetivo, $_SESSION['usuario_id'], 
+    $fecha_inicio_usuario);
+\end{lstlisting}
+
+\subsection{detalle\_orden.php}
+
+Vista detallada de una orden específica. Muestra información completa de la orden, estado de cada estación con fechas planificadas y reales, indicadores de progreso, cálculo de estado vs objetivo y listado de alertas asociadas.
+
+\begin{lstlisting}[style=phpstyle, caption=Obtención de detalle de orden]
+$detalle = obtenerDetalleOrden($conn, $orden_id);
+$orden = $detalle['orden'];
+$progreso = $detalle['progreso'];
+$estado_orden = calcularEstadoOrdenVsObjetivoSimple($orden, $progreso);
+\end{lstlisting}
+
+\subsection{timeline.php}
+
+Vista de línea de tiempo tipo Gantt optimizada. Consulta solo datos esenciales de órdenes activas y renderiza visualización gráfica horizontal de estaciones con cálculo dinámico de posiciones. Implementa caché de progreso condicional según cantidad de órdenes.
+
+\begin{lstlisting}[style=phpstyle, caption=Consulta optimizada de órdenes]
+SELECT o.id, o.numero_orden, o.fecha_objetivo,
+COUNT(op.id) as total_estaciones,
+MIN(fecha_inicio_real) as fecha_inicio_min
+FROM ordenes o JOIN orden_progreso op
+WHERE o.estado = 'activa' LIMIT 20
+\end{lstlisting}
+
+\subsection{admin.php}
+
+Panel de administración. Gestiona creación y configuración de equipos, estaciones, relaciones equipo-estaciones con días estimados, y administración de usuarios. Acceso restringido a rol admin.
+
+\begin{lstlisting}[style=phpstyle, caption=Creación de equipo]
+$query = "INSERT INTO equipos (codigo_equipo, 
+    nombre_equipo, descripcion) VALUES (?, ?, ?)";
+$stmt->execute([$codigo, $nombre, $descripcion]);
+\end{lstlisting}
+
+\subsection{alerta.php}
+
+Centro de alertas del sistema. Lista todas las alertas generadas por desviaciones respecto a fecha objetivo, diferenciando entre leídas y no leídas. Permite marcar alertas individuales o todas como leídas.
+
+\begin{lstlisting}[style=phpstyle, caption=Consulta de alertas]
+SELECT a.*, o.numero_orden, e.nombre_estacion
+FROM alertas a JOIN ordenes o ON a.orden_id = o.id
+WHERE a.leida = 0 ORDER BY a.fecha_creacion DESC
+\end{lstlisting}
+
+\subsection{actualizar\_progreso.php}
+
+Interfaz para actualización de estado de estaciones. Permite iniciar o completar estaciones especificando fecha y notas. Invoca actualizarProgresoEstacion que recalcula porcentajes y regenera alertas automáticamente.
+
+\begin{lstlisting}[style=phpstyle, caption=Actualización de progreso]
+$resultado = actualizarProgresoEstacion($conn, $orden_id, 
+    $estacion_id, $accion, $fecha, $notas, 
+    $_SESSION['usuario_id']);
+\end{lstlisting}
+
+\subsection{actualizar\_porcentajes.php}
+
+Utilidad de mantenimiento para recálculo masivo de porcentajes de progreso. Itera sobre todas las estaciones en proceso y actualiza progreso\_porcentaje basado en días transcurridos desde inicio real, limitando valor máximo a 100\%.
+
+\begin{lstlisting}[style=phpstyle, caption=Recálculo de porcentajes]
+$dias_transcurridos = $fecha_inicio->diff($fecha_actual)->days + 1;
+$porcentaje_nuevo = min(100, round(($dias_transcurridos 
+    / $estacion['dias_estimados']) * 100));
+\end{lstlisting}
+
+\subsection{ajax\_preview\_paralelo.php}
+
+Servicio AJAX para previsualización de órdenes paralelas. Recibe equipo\_id y fecha\_objetivo vía POST, calcula fechas de estaciones paralelas, determina margen y retorna JSON con estaciones y estados proyectados.
+
+\begin{lstlisting}[style=phpstyle, caption=Respuesta JSON]
+header('Content-Type: application/json');
+echo json_encode([
+    'success' => true,
+    'estaciones' => $estaciones_con_estado,
+    'margen_dias' => $margen_dias
+]);
+\end{lstlisting}
+
+\subsection{ajax\_preview.php}
+
+Servicio AJAX adicional para previsualización. Funcionalidad similar a ajax\_preview\_paralelo.php orientada a cálculos preliminares de fechas.
+
+\section{Componentes Frontend (Vistas HTML / PHP)}
+
+\subsection{Vista: index.php}
+
+Dashboard principal con tarjetas estadísticas de órdenes en tiempo, en riesgo y margen promedio. Lista de órdenes activas con badges de estado objetivo y botones de acceso rápido a detalle y timeline.
+
+\begin{lstlisting}[style=htmlstyle, caption=Estructura de tarjeta de orden]
+<div class="orden-card">
+    <span class="badge bg-success">EN TIEMPO</span>
+    <a href="detalle_orden.php?id=<?php echo $orden['id']; ?>"
+       class="btn btn-sm btn-primary">Ver Detalle</a>
+</div>
+\end{lstlisting}
+
+\subsection{Vista: login.php}
+
+Formulario de autenticación con campos usuario y password. Incluye panel informativo con credenciales de demo para admin y operador.
+
+\begin{lstlisting}[style=htmlstyle, caption=Formulario de login]
+<form method="POST">
+    <input type="text" name="usuario" required>
+    <input type="password" name="password" required>
+    <button type="submit">Iniciar Sesion</button>
+</form>
+\end{lstlisting}
+
+\subsection{Vista: nueva\_orden.php}
+
+Wizard de creación de orden con selección de equipo mediante dropdown, campos de fecha objetivo y fecha de inicio opcional. Incluye contenedor de previsualización que se actualiza vía AJAX.
+
+\begin{lstlisting}[style=htmlstyle, caption=Selector de equipo]
+<select name="equipo_id" id="equipo_id" required>
+    <?php foreach ($equipos as $equipo): ?>
+    <option value="<?php echo $equipo['id']; ?>">
+        <?php echo $equipo['nombre_equipo']; ?>
+    </option>
+    <?php endforeach; ?>
+</select>
+\end{lstlisting}
+
+\subsection{Vista: detalle\_orden.php}
+
+Vista detallada con header de información de orden y sección de estaciones. Cada estación muestra card con color identificativo, fechas planificadas y reales, barra de progreso, días estimados vs reales y botones de acción.
+
+\begin{lstlisting}[style=htmlstyle, caption=Card de estación]
+<div class="estacion-card" 
+     style="border-left: 4px solid <?php echo $est['color_hex']; ?>">
+    <h5><?php echo $est['nombre_estacion']; ?></h5>
+    <div class="progress">
+        <div class="progress-bar" 
+             style="width: <?php echo $est['progreso_porcentaje']; ?>%">
+        </div>
+    </div>
+</div>
+\end{lstlisting}
+
+\subsection{Vista: timeline.php}
+
+Visualización Gantt con renderizado SVG de barras horizontales por estación. Calcula posiciones dinámicamente según rango de fechas global. Incluye marcador vertical de fecha objetivo.
+
+\begin{lstlisting}[style=htmlstyle, caption=Barra de estación en SVG]
+<rect x="<?php echo $pos_x; ?>" y="<?php echo $pos_y; ?>" 
+      width="<?php echo $width; ?>" height="20" 
+      fill="<?php echo $estacion['color_hex']; ?>" />
+\end{lstlisting}
+
+\subsection{Vista: admin.php}
+
+Panel administrativo con pestañas para gestión de equipos, estaciones y usuarios. Formularios de creación y listados con botones de edición y eliminación lógica.
+
+\begin{lstlisting}[style=htmlstyle, caption=Formulario de equipo]
+<form method="POST">
+    <input type="hidden" name="accion" value="crear_equipo">
+    <input type="text" name="codigo_equipo" required>
+    <input type="text" name="nombre_equipo" required>
+    <textarea name="descripcion"></textarea>
+    <button type="submit">Crear Equipo</button>
+</form>
+\end{lstlisting}
+
+\subsection{Vista: alerta.php}
+
+Centro de alertas con listado de alertas no leídas destacadas y alertas leídas atenuadas. Cada alerta muestra orden, estación, tipo de alerta, días de diferencia y fecha de generación.
+
+\begin{lstlisting}[style=htmlstyle, caption=Card de alerta]
+<div class="alerta-card no-leida">
+    <span class="badge bg-danger">ATRASO OBJETIVO</span>
+    <p><?php echo $alerta['mensaje']; ?></p>
+    <form method="POST">
+        <button name="marcar_leida">Marcar como Leida</button>
+    </form>
+</div>
+\end{lstlisting}
+
+\subsection{Vista: actualizar\_progreso.php}
+
+Interfaz de actualización con listado de estaciones y botones de acción según estado actual. Modal de confirmación captura fecha y notas antes de actualizar.
+
+\begin{lstlisting}[style=htmlstyle, caption=Botones de acción]
+<?php if ($estacion['estado'] == 'pendiente'): ?>
+    <button class="btn-iniciar" data-estacion="<?php echo $est['id']; ?>">
+        Iniciar
+    </button>
+<?php elseif ($estacion['estado'] == 'en_proceso'): ?>
+    <button class="btn-completar">Completar</button>
+<?php endif; ?>
+\end{lstlisting}
+
+\section{Componentes JavaScript}
+
+El sistema utiliza JavaScript nativo (vanilla) embebido en las vistas PHP para interactividad. No existen archivos .js separados. Las funcionalidades JavaScript implementadas son:
+
+\begin{itemize}
+    \item \textbf{nueva\_orden.php:} Captura eventos change de campos equipo, fecha objetivo y fecha inicio para invocar AJAX hacia ajax\_preview\_paralelo.php y actualizar previsualización en tiempo real.
+    \item \textbf{actualizar\_progreso.php:} Gestión de modales de confirmación para acciones de iniciar y completar estaciones, enviando formularios vía fetch API.
+    \item \textbf{detalle\_orden.php:} Manejo de interacciones de usuario con botones de cambio de estado y validaciones de fechas en formularios.
+    \item \textbf{Uso de fetch:} Solicitudes asíncronas con método POST, Content-Type application/x-www-form-urlencoded, y procesamiento de respuestas JSON.
+\end{itemize}
+
+\begin{lstlisting}[style=jsstyle, caption=Ejemplo de fetch en nueva\_orden.php]
+fetch('ajax_preview_paralelo.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: new URLSearchParams(formData)
+}).then(response => response.json())
+  .then(data => { /* Actualizar preview */ });
+\end{lstlisting}
+
+\section{Componentes de Estilo (CSS)}
+
+\subsection{assets/styles.css}
+
+Hoja de estilos global del sistema. Define variables CSS en :root para gradientes primarios (rojo y blanco), sombras y transiciones. Incluye animaciones keyframes para fadeInUp, slideInLeft, pulse y pulseRed aplicadas a alertas y elementos interactivos.
+
+\begin{lstlisting}[style=cssstyle, caption=Variables CSS]
+:root {
+    --primary-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    --shadow-light: 0 2px 10px rgba(220, 53, 69, 0.1);
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=cssstyle, caption=Animación de pulso]
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+\end{lstlisting}
+
+Aplica estilos a clases de componentes como .dashboard-header, .detalle-header, .orden-card, .estacion-card, .alerta-card con gradientes, border-radius, box-shadow y efectos hover. Personalización de barras de progreso, badges de estado y botones con esquema cromático rojo-blanco.
+
+\begin{lstlisting}[style=cssstyle, caption=Estilos de tarjeta]
+.card {
+    border: none;
+    box-shadow: var(--shadow-light);
+    transition: var(--transition);
+}
+.card:hover {
+    box-shadow: var(--shadow-medium);
+    transform: translateY(-2px);
+}
+\end{lstlisting}
+
+\section{Esquema de Base de Datos}
+
+\subsection{database\_objetivo.sql}
+
+Script SQL de creación de base de datos timeline\_objetivo. Define las siguientes tablas:
+
+\begin{itemize}
+    \item \textbf{usuarios:} id, usuario, password, nombre, rol (admin, operaciones, visualizacion), activo
+    \item \textbf{estaciones:} id, nombre\_estacion, color\_hex, activo
+    \item \textbf{equipos:} id, codigo\_equipo, nombre\_equipo, descripcion, activo
+    \item \textbf{equipo\_estaciones:} Relación N:M entre equipos y estaciones con dias\_estimados y orden\_secuencia
+    \item \textbf{ordenes:} id, numero\_orden, equipo\_id, fecha\_objetivo, fecha\_inicio\_calculada, estado, usuario\_creacion
+    \item \textbf{orden\_progreso:} id, orden\_id, estacion\_id, dias\_estimados, fecha\_inicio\_planificada, fecha\_fin\_planificada, fecha\_inicio\_real, fecha\_fin\_real, estado, progreso\_porcentaje, notas
+    \item \textbf{alertas:} id, orden\_id, estacion\_id, tipo\_alerta, dias\_diferencia, mensaje, leida
+    \item \textbf{vista\_ordenes\_objetivo:} Vista materializada que calcula estado\_objetivo, margen\_dias y progreso\_total por orden
+\end{itemize}
+
+\begin{lstlisting}[style=sqlstyle, caption=Tabla ordenes]
+CREATE TABLE ordenes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    numero_orden VARCHAR(50) UNIQUE NOT NULL,
+    fecha_objetivo DATE NOT NULL,
+    fecha_inicio_calculada DATE NOT NULL,
+    estado ENUM('activa', 'completada', 'cancelada')
+);
+\end{lstlisting}
+
+\begin{lstlisting}[style=sqlstyle, caption=Tabla orden\_progreso]
+CREATE TABLE orden_progreso (
+    orden_id INT NOT NULL,
+    estacion_id INT NOT NULL,
+    fecha_inicio_planificada DATE NOT NULL,
+    fecha_fin_planificada DATE NOT NULL,
+    estado ENUM('pendiente', 'en_proceso', 'completada'),
+    progreso_porcentaje INT DEFAULT 0
+);
+\end{lstlisting}
+
+\section{Funciones Principales del Sistema}
+
+Las funciones principales implementadas en config.php son:
+
+\begin{itemize}
+    \item \textbf{verificarLogin():} Valida existencia de sesión activa
+    \item \textbf{verificarRol():} Controla acceso por rol de usuario
+    \item \textbf{obtenerEquipos(), obtenerEstaciones():} Consulta catálogos
+    \item \textbf{obtenerEstacionesEquipo():} Relación equipo-estaciones con días
+    \item \textbf{calcularFechasParalelas():} Cálculo retroactivo de fechas desde objetivo
+    \item \textbf{crearOrdenConObjetivo():} Transacción de creación de orden y progreso
+    \item \textbf{actualizarProgresoEstacion():} Registro de inicios y finales de estaciones
+    \item \textbf{actualizarPorcentajesEnProceso():} Recálculo automático de porcentajes
+    \item \textbf{generarAlertasObjetivo():} Generación de alertas por desviación
+    \item \textbf{obtenerDetalleOrden():} Consulta completa de orden con estaciones
+    \item \textbf{obtenerOrdenesActivas():} Consulta órdenes desde vista\_ordenes\_objetivo
+    \item \textbf{obtenerEstadisticasObjetivos():} Agregación de métricas de dashboard
+    \item \textbf{obtenerAlertasActivas():} Consulta alertas no leídas
+    \item \textbf{obtenerInfoAtraso():} Calcula días de atraso de estaciones en proceso
+    \item \textbf{obtenerEstadoEstacionSimple():} Determina estado de estación vs objetivo
+    \item \textbf{calcularEstadoOrdenVsObjetivoSimple():} Estado general de orden
+\end{itemize}
+
+\section{Flujo de Operación del Sistema}
+
+El flujo operativo del sistema se describe a continuación:
+
+\begin{enumerate}
+    \item Usuario accede vía login.php autenticándose contra tabla usuarios
+    \item Sistema redirige a index.php mostrando dashboard con estadísticas y órdenes activas
+    \item Usuario administrador accede a admin.php para crear equipos, estaciones y configurar relaciones
+    \item Usuario con rol operaciones accede a nueva\_orden.php para crear orden especificando equipo y fecha objetivo
+    \item Sistema calcula fecha\_inicio\_calculada retroactivamente y crea registros en ordenes y orden\_progreso
+    \item Dashboard muestra orden creada con estado EN\_TIEMPO o EN\_RIESGO según margen calculado
+    \item Usuario accede a actualizar\_progreso.php para cambiar estado de estaciones a en\_proceso o completada
+    \item Sistema recalcula porcentajes automáticamente y regenera alertas si existen desviaciones
+    \item Usuario accede a alerta.php para revisar alertas generadas por atrasos respecto a objetivo
+    \item Usuario accede a timeline.php para visualización Gantt de múltiples órdenes simultáneas
+    \item Usuario accede a detalle\_orden.php para ver información completa de orden específica
+    \item Usuario finaliza sesión mediante logout.php destruyendo sesión activa
+\end{enumerate}
+
+\end{document}
