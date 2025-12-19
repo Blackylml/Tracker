@@ -1,0 +1,19 @@
+# PHP / general
+/vendor/
+composer.lock
+
+# Environment
+.env
+.env.*
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp

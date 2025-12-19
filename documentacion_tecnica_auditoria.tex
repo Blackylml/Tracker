@@ -1,0 +1,273 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+\definecolor{codebg}{gray}{0.97}
+\definecolor{codeframe}{gray}{0.80}
+\definecolor{codecomment}{gray}{0.45}
+\definecolor{codekeyword}{gray}{0.15}
+
+\lstdefinestyle{audit}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{codekeyword},
+  commentstyle=\itshape\color{codecomment},
+  stringstyle=\color{black},
+  numbers=left,
+  numberstyle=\tiny\color{codecomment},
+  stepnumber=1,
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  showstringspaces=false,
+  columns=fullflexible
+}
+
+% Configuración explícita de lenguajes utilizados en evidencias
+\lstdefinelanguage{PHP}{language=PHP}
+\lstdefinelanguage{HTML}{language=HTML}
+\lstdefinelanguage{JavaScript}{language=JavaScript}
+\lstdefinelanguage{CSS}{language=CSS}
+
+\lstset{style=audit}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black
+}
+
+\begin{document}
+
+% 1. Portada
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\LARGE \textbf{Sistema Timeline con Objetivo}\\}
+\vspace{0.8cm}
+{\large \textbf{Documentación Técnica para Auditoría}\\}
+\vspace{1.2cm}
+\begin{minipage}{0.9\textwidth}
+\setlength{\parskip}{6pt}
+\textbf{Tecnologías utilizadas:} PHP, HTML, CSS, JavaScript (embebido), MySQL, PDO, Bootstrap 5 (CDN), Font Awesome (CDN).\\
+\textbf{Fecha de generación:} \today
+\end{minipage}
+\vfill
+\end{titlepage}
+
+% 2. Alcance del Documento
+\section{Alcance del Documento}
+Este documento describe, con base en el código fuente analizado, la estructura del proyecto, los componentes PHP (lógica y vistas), los bloques de JavaScript embebidos y el archivo CSS presente. Se incluyen referencias a la definición de base de datos contenida en \texttt{database\_objetivo.sql} y a los recursos ubicados en \texttt{assets/}.
+
+% 3. Descripción General del Sistema
+\section{Descripción General del Sistema}
+El sistema es una aplicación web que gestiona órdenes asociadas a equipos y estaciones, registrando el avance por estación y comparando fechas proyectadas contra una fecha objetivo. El flujo observado incluye autenticación por sesión, consulta de estadísticas y órdenes activas, visualización tipo timeline, detalle por orden, actualización de progreso por estación y un centro de alertas. La creación de órdenes incluye cálculo de fechas planificadas (incluyendo ejecución paralela) y previsualización vía solicitudes AJAX.
+
+% 4. Estructura del Proyecto
+\section{Estructura del Proyecto}
+\begin{itemize}
+  \item \texttt{/} Archivos PHP en raíz: \texttt{config.php}, \texttt{index.php}, \texttt{login.php}, \texttt{logout.php}, \texttt{timeline.php}, \texttt{nueva\_orden.php}, \texttt{detalle\_orden.php}, \texttt{actualizar\_progreso.php}, \texttt{alerta.php}, \texttt{admin.php}, \texttt{ajax\_preview.php}, \texttt{ajax\_preview\_paralelo.php}, \texttt{actualizar\_porcentajes.php}.
+  \item \texttt{assets/} Recursos estáticos: \texttt{assets/styles.css}.
+  \item \texttt{database\_objetivo.sql} Script SQL con definición de esquema y objetos de base de datos.
+\end{itemize}
+
+% 5. Componentes Backend (PHP)
+\section{Componentes Backend (PHP)}
+
+\subsection{config.php}
+Centraliza configuración (sesión, constantes) y utilerías de acceso a datos (PDO) y cálculo/actualización de progreso y alertas.
+\begin{lstlisting}[language=PHP]
+class Database {
+  public function getConnection() {
+    $this->conn = new PDO("mysql:host=".$this->host.";dbname=".$this->db_name.";charset=utf8",
+                          $this->username, $this->password);
+  }
+}
+\end{lstlisting}
+
+\subsection{ajax\_preview\_paralelo.php}
+Endpoint HTTP que responde JSON para previsualización del plan de estaciones en paralelo, validando parámetros de entrada.
+\begin{lstlisting}[language=PHP]
+header('Content-Type: application/json');
+$calculo = calcularFechasParalelas($fecha_objetivo, $estaciones, $fecha_inicio_usuario);
+echo json_encode(['success' => true, 'estaciones' => $calculo['progreso']]);
+\end{lstlisting}
+
+\subsection{ajax\_preview.php}
+Endpoint HTTP que responde JSON para previsualización de fechas calculadas desde una fecha objetivo con base en estaciones del equipo.
+\begin{lstlisting}[language=PHP]
+header('Content-Type: application/json');
+$fechas_calculadas = calcularFechasDesdeObjetivo($fecha_objetivo, $estaciones);
+echo json_encode(['success' => true, 'estaciones' => $fechas_calculadas]);
+\end{lstlisting}
+
+\subsection{logout.php}
+Controlador de cierre de sesión que destruye la sesión activa y redirige al formulario de acceso.
+\begin{lstlisting}[language=PHP]
+session_start();
+session_destroy();
+header('Location: login.php');
+\end{lstlisting}
+
+% 6. Componentes Frontend (Vistas HTML / PHP)
+\section{Componentes Frontend (Vistas HTML / PHP)}
+
+\subsection{login.php}
+Vista de autenticación que valida credenciales contra la tabla \texttt{usuarios} y establece variables de sesión de usuario.
+\begin{lstlisting}[language=PHP]
+$query = "SELECT id, usuario, password, nombre, rol FROM usuarios WHERE usuario = ? AND activo = 1";
+$stmt = $conn->prepare($query);
+$stmt->execute([$usuario]);
+\end{lstlisting}
+
+\subsection{index.php}
+Dashboard que consulta estadísticas, órdenes activas y alertas activas para su despliegue en tarjetas y listados.
+\begin{lstlisting}[language=PHP]
+$stats = obtenerEstadisticasObjetivos($conn);
+$ordenes = obtenerOrdenesActivas($conn);
+$alertas = obtenerAlertasActivas($conn);
+\end{lstlisting}
+
+\subsection{timeline.php}
+Vista tipo timeline que consulta un resumen de órdenes activas y, condicionalmente, detalle de progreso por estación.
+\begin{lstlisting}[language=PHP]
+$query = "SELECT o.id, o.numero_orden, o.fecha_objetivo, COUNT(op.id) as total_estaciones FROM ordenes o ...";
+$stmt = $conn->prepare($query);
+$stmt->execute();
+\end{lstlisting}
+
+\subsection{nueva\_orden.php}
+Formulario de creación de orden que invoca cálculo/registro en base de datos y muestra una previsualización dinámica del plan.
+\begin{lstlisting}[language=PHP]
+$resultado = crearOrdenConObjetivo($conn, $numero_orden, $equipo_id, $fecha_objetivo,
+                                  $_SESSION['usuario_id'], $fecha_inicio_usuario);
+\end{lstlisting}
+
+\subsection{detalle\_orden.php}
+Vista de detalle que obtiene la orden y el progreso por estación, y permite actualizar la fecha de inicio mediante POST.
+\begin{lstlisting}[language=PHP]
+$detalle = obtenerDetalleOrden($conn, $orden_id);
+$estado_orden = calcularEstadoOrdenVsObjetivoSimple($orden, $progreso);
+$resultado = actualizarFechaInicioOrden($conn, $orden_id, $nueva_fecha);
+\end{lstlisting}
+
+\subsection{actualizar\_progreso.php}
+Vista operativa que registra cambios de estado (p.ej. iniciar/completar) por estación mediante POST y recarga el detalle.
+\begin{lstlisting}[language=PHP]
+$resultado = actualizarProgresoEstacion($conn, $orden_id, $estacion_id, $accion,
+                                       $fecha, $notas, $_SESSION['usuario_id']);
+\end{lstlisting}
+
+\subsection{alerta.php}
+Centro de alertas que lista registros de \texttt{alertas} y permite marcar una o todas como leídas mediante POST.
+\begin{lstlisting}[language=PHP]
+$query = "UPDATE alertas SET leida = 1 WHERE id = ?";
+$stmt = $conn->prepare($query);
+$stmt->execute([$alerta_id]);
+\end{lstlisting}
+
+\subsection{admin.php}
+Panel administrativo con operaciones CRUD para equipos, estaciones, configuración de estaciones por equipo y usuarios.
+\begin{lstlisting}[language=PHP]
+$query = "INSERT INTO equipos (codigo_equipo, nombre_equipo, descripcion) VALUES (?, ?, ?)";
+$stmt = $conn->prepare($query);
+$stmt->execute([$codigo, $nombre, $descripcion]);
+\end{lstlisting}
+
+\subsection{actualizar\_porcentajes.php}
+Vista de ejecución que consulta estaciones \texttt{en\_proceso} y actualiza \texttt{progreso\_porcentaje} en la base de datos.
+\begin{lstlisting}[language=PHP]
+$query_update = "UPDATE orden_progreso SET progreso_porcentaje = ? WHERE id = ?";
+$stmt_update = $conn->prepare($query_update);
+$stmt_update->execute([$porcentaje_nuevo, $estacion['id']]);
+\end{lstlisting}
+
+% 7. Componentes JavaScript
+\section{Componentes JavaScript}
+No se identificaron archivos \texttt{.js} independientes; los scripts se encuentran embebidos en vistas PHP mediante etiquetas \texttt{<script>}.
+
+\subsection{JavaScript embebido en index.php}
+Funciones observadas: recarga periódica (\texttt{setInterval}) y animación de tarjetas en \texttt{DOMContentLoaded}.
+\begin{lstlisting}[language=JavaScript]
+setInterval(function() { location.reload(); }, 60000);
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = document.querySelectorAll('.stat-card, .orden-card');
+});
+\end{lstlisting}
+
+\subsection{JavaScript embebido en nueva\_orden.php}
+Funciones observadas: \texttt{cargarPreview}, renderizado de estaciones/timeline y validación de fechas; realiza \texttt{fetch} a \texttt{ajax\_preview\_paralelo.php}.
+\begin{lstlisting}[language=JavaScript]
+const response = await fetch('ajax_preview_paralelo.php', {
+  method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+  body: formData
+});
+\end{lstlisting}
+
+\subsection{JavaScript embebido en timeline.php}
+Funciones observadas: inicialización de tooltips Bootstrap, efectos hover y recarga periódica condicionada.
+\begin{lstlisting}[language=JavaScript]
+setInterval(function() {
+  if (!document.querySelector('.modal.show')) { location.reload(); }
+}, 60000);
+\end{lstlisting}
+
+\subsection{JavaScript embebido en detalle\_orden.php}
+Funciones observadas: animación de tarjetas, validación del formulario de fecha y recarga periódica condicionada por estaciones en proceso.
+\begin{lstlisting}[language=JavaScript]
+document.querySelector('form').addEventListener('submit', function(e) {
+  if (nuevaFecha >= fechaObjetivo) { e.preventDefault(); }
+});
+\end{lstlisting}
+
+\subsection{JavaScript embebido en actualizar\_progreso.php}
+Funciones observadas: configuración de modal de confirmación por acción (iniciar/completar) y validación de fecha seleccionada.
+\begin{lstlisting}[language=JavaScript]
+const modal = new bootstrap.Modal(document.getElementById('modalActualizar'));
+document.getElementById('modalFecha').addEventListener('change', function() {
+  if (fechaSeleccionada > hoy) { /* confirm */ }
+});
+\end{lstlisting}
+
+\subsection{JavaScript embebido en alerta.php}
+Funciones observadas: recarga periódica, animación de tarjetas y confirmación antes de marcar todas como leídas.
+\begin{lstlisting}[language=JavaScript]
+document.querySelector('button[name="marcar_todas_leidas"]')?.addEventListener('click', function(e) {
+  if (!confirm('¿Estás seguro de marcar todas las alertas como leídas?')) e.preventDefault();
+});
+\end{lstlisting}
+
+\subsection{JavaScript embebido en admin.php}
+Funciones observadas: apertura de modal y agregado dinámico de configuraciones de estaciones para un equipo.
+\begin{lstlisting}[language=JavaScript]
+function agregarEstacion() {
+  const container = document.getElementById('estacionesConfig');
+  const div = document.createElement('div');
+}
+\end{lstlisting}
+
+% 8. Componentes de Estilo (CSS)
+\section{Componentes de Estilo (CSS)}
+
+\subsection{assets/styles.css}
+Archivo de estilo global con variables CSS y reglas para layout y componentes comunes (tarjetas, encabezados y botones).
+\begin{lstlisting}[language=CSS]
+:root {
+  --primary-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  --border-radius: 12px;
+}
+\end{lstlisting}
+
+\end{document}
