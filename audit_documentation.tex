@@ -1,0 +1,187 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+% Configuración de listings sobria
+\lstset{
+    basicstyle=\small\ttfamily,
+    keywordstyle=\bfseries\color{black},
+    commentstyle=\itshape\color{darkgray},
+    stringstyle=\color{black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+
+\begin{document}
+
+% 1. Portada
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge \textbf{Sistema Timeline de Procesos Paralelos}\par}
+    \vspace{1cm}
+    {\Large \textbf{Documento: Documentación Técnica para Auditoría}\par}
+    \vspace{2cm}
+    \textbf{Tecnologías Utilizadas:}\par
+    PHP (PDO), MySQL, HTML5, CSS3, JavaScript (ES6), Bootstrap 5\par
+    \vspace{2cm}
+    {\large Fecha de generación: \today\par}
+    \vfill
+\end{titlepage}
+
+% 2. Alcance del Documento
+\section{Alcance del Documento}
+Este documento técnico cubre la estructura, lógica de backend, interfaces de usuario y scripts de cliente del sistema de seguimiento de órdenes de manufactura. Se incluyen los archivos principales ubicados en la raíz del proyecto y los recursos estáticos en el directorio de activos.
+
+% 3. Descripción General del Sistema
+\section{Descripción General del Sistema}
+El sistema es una aplicación web monolítica diseñada para la gestión y visualización de órdenes de producción con procesos paralelos. Permite calcular fechas objetivo, monitorear el progreso en tiempo real mediante diagramas de Gantt y gestionar alertas de atraso basándose en la configuración de estaciones y equipos.
+
+% 4. Estructura del Proyecto
+\section{Estructura del Proyecto}
+La organización del código fuente sigue una estructura plana para los controladores y vistas, separando los recursos estáticos:
+\begin{itemize}
+    \item \texttt{/} (Raíz): Contiene archivos PHP de lógica (backend) y vistas (frontend).
+    \item \texttt{/assets}: Almacena hojas de estilo (CSS) y recursos gráficos.
+    \item \texttt{database\_objetivo.sql}: Definición del esquema de base de datos.
+\end{itemize}
+
+% 5. Componentes Backend (PHP)
+\section{Componentes Backend (PHP)}
+
+\subsection{config.php}
+Establece la conexión a la base de datos mediante PDO y define funciones auxiliares de autenticación y cálculo de fechas.
+\begin{lstlisting}[language=PHP]
+class Database {
+    public function getConnection() {
+        $this->conn = new PDO("mysql:host=" . $this->host . ...);
+        $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        return $this->conn;
+    }
+}
+\end{lstlisting}
+
+\subsection{ajax\_preview\_paralelo.php}
+Endpoint JSON que calcula proyecciones de fechas y márgenes de tiempo para nuevas órdenes basándose en la configuración del equipo.
+\begin{lstlisting}[language=PHP]
+// Calcular fechas paralelas
+$calculo = calcularFechasParalelas($fecha_objetivo, $estaciones, $fecha_inicio_usuario);
+// Determinar fecha de inicio efectiva
+$fecha_inicio_efectiva = $fecha_inicio_usuario ?: $calculo['fecha_inicio_calculada'];
+echo json_encode(['success' => true, 'margen_dias' => $margen_dias, ...]);
+\end{lstlisting}
+
+\subsection{actualizar\_progreso.php}
+Procesa las peticiones POST para modificar el estado de una estación dentro de una orden y recalcula los progresos.
+\begin{lstlisting}[language=PHP]
+if ($accion && $estacion_id) {
+    $resultado = actualizarProgresoEstacion($conn, $orden_id, $estacion_id, 
+                                            $accion, $fecha, $notas, $_SESSION['usuario_id']);
+    if ($resultado['success']) { $mensaje = "Progreso actualizado exitosamente"; }
+}
+\end{lstlisting}
+
+\subsection{admin.php}
+Módulo de administración para la gestión CRUD de equipos, estaciones de trabajo y usuarios del sistema.
+\begin{lstlisting}[language=PHP]
+if ($accion == 'crear_equipo') {
+    $stmt = $conn->prepare("INSERT INTO equipos (nombre_equipo, descripcion) VALUES (?, ?)");
+    $stmt->execute([$_POST['nombre'], $_POST['descripcion']]);
+}
+\end{lstlisting}
+
+% 6. Componentes Frontend (Vistas HTML / PHP)
+\section{Componentes Frontend (Vistas)}
+
+\subsection{index.php}
+Tablero principal (Dashboard) que presenta estadísticas globales, tarjetas de estado de órdenes y resumen de alertas.
+\begin{lstlisting}[language=HTML]
+<div class="stat-card success">
+    <h3><?php echo $stats['cumplimiento']; ?>%</h3>
+    <p>Cumplimiento Global</p>
+</div>
+\end{lstlisting}
+
+\subsection{timeline.php}
+Visualización gráfica tipo Gantt del estado de las órdenes, mostrando la relación entre fechas planificadas y reales.
+\begin{lstlisting}[language=PHP]
+// OPTIMIZACION: Solo obtener progreso si es necesario para la vista detallada
+if ($show_detailed_view && !empty($ordenes_resumen)) {
+    $query_progreso = "SELECT ... FROM orden_progreso ...";
+    $stmt_progreso->execute($orden_ids);
+}
+\end{lstlisting}
+
+\subsection{nueva\_orden.php}
+Asistente de creación de órdenes que integra cálculos en tiempo real para validar la viabilidad de las fechas objetivo.
+\begin{lstlisting}[language=HTML]
+<div id="preview-container" class="preview-container" style="display: none;">
+    <h6><i class="fas fa-eye me-2"></i>Vista Previa del Plan:</h6>
+    <div id="timeline-preview" class="timeline-preview"></div>
+</div>
+\end{lstlisting}
+
+\subsection{detalle\_orden.php}
+Vista detallada de una orden específica, listando el historial de progreso y estado de cada estación.
+\begin{lstlisting}[language=PHP]
+<?php foreach ($progreso as $p): ?>
+    <tr class="<?php echo $p['tiene_atraso'] ? 'table-danger' : ''; ?>">
+        <td><?php echo htmlspecialchars($p['nombre_estacion']); ?></td>
+        <td><?php echo number_format($p['progreso_porcentaje'], 0); ?>%</td>
+    </tr>
+<?php endforeach; ?>
+\end{lstlisting}
+
+% 7. Componentes JavaScript
+\section{Componentes JavaScript}
+
+\subsection{Scripts en nueva\_orden.php}
+Maneja la lógica de interacción del formulario y la renderización del diagrama de Gantt de previsualización mediante DOM.
+\begin{lstlisting}[language=JavaScript]
+const posInicio = ((inicioEstacion - fechaInicio) / (1000 * 60 * 60 * 24)) / totalDias * 100;
+const ancho = ((finEstacion - inicioEstacion) / (1000 * 60 * 60 * 24) + 1) / totalDias * 100;
+barra.style.left = `${posInicio}%`;
+barra.style.width = `${ancho}%`;
+\end{lstlisting}
+
+\subsection{Scripts Generales (Inline)}
+Funciones utilitarias para confirmación de acciones y manipulación básica de elementos UI.
+\begin{lstlisting}[language=JavaScript]
+function confirmarAccion(mensaje) {
+    return confirm(mensaje || '¿Está seguro de realizar esta acción?');
+}
+\end{lstlisting}
+
+% 8. Componentes de Estilo (CSS)
+\section{Componentes de Estilo (CSS)}
+
+\subsection{assets/styles.css}
+Define los estilos globales, variables de color y componentes personalizados como tarjetas de estadísticas y barras de timeline.
+\begin{lstlisting}[language=CSS]
+:root {
+    --primary-color: #4e73df;
+    --success-color: #1cc88a;
+}
+.timeline-bar {
+    position: absolute;
+    height: 25px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+}
+\end{lstlisting}
+
+\end{document}
